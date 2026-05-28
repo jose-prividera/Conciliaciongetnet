@@ -907,18 +907,13 @@ function procesarExcel(getnet, liqSheet, resumen) {
       fechaEst:    parseDate(getField(r,['Fecha estimada de pago','Fecha Estimada de Pago'])),
       fechaOp:     parseDate(getField(r,['Fecha de operación','Fecha de operacion'])),
       monto:       parseNum(getField(r,['Monto de la transacción','Monto de la transaccion'])),
+      estadoCobro: String(getField(r,['Estado de cobro'])||'').trim().toLowerCase(),
     };
   });
 
-  // Cobrados e Impuestos
-  var cobradoSet = {};
+  // Impuestos
   var totalImpuestos = 0;
   resumen.forEach(function(r) {
-    var cod = String(getField(r,['Cód. Liquidación','Cod. Liquidacion','cod. de liquidacion'])||'').trim();
-    var est = String(getField(r,['Estado de cobro'])||'').trim().toLowerCase();
-    if (cod && est==='cobrado') cobradoSet[cod] = true;
-    
-    // Sumamos la columna Total de costos y descuentos
     var impuestos = parseNum(getField(r,['Total de costos y descuentos','total de costos y descuentos']));
     totalImpuestos += impuestos;
   });
@@ -1011,7 +1006,7 @@ function procesarExcel(getnet, liqSheet, resumen) {
 
     if (enLiq) {
       enLiqM+=monto; enLiqC++;
-      if (liq && cobradoSet[liq.codLiq]) { cobradoM+=monto; cobradoC++; }
+      if (liq && liq.estadoCobro === 'cobrado') { cobradoM+=monto; cobradoC++; }
       if (liq) {
         if (liq.facturacion==='facturado') { facturadoM+=monto; facturadoC++; }
         else { noFactM+=monto; noFactC++; }
